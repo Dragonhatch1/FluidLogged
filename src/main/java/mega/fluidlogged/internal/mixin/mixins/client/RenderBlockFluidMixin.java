@@ -31,6 +31,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 
 import mega.fluidlogged.api.FLBlockAccess;
 import mega.fluidlogged.internal.FLUtil;
+import mega.fluidlogged.internal.render.PaneFluidFill;
 
 @Mixin(value = RenderBlockFluid.class)
 public abstract class RenderBlockFluidMixin {
@@ -43,6 +44,8 @@ public abstract class RenderBlockFluidMixin {
         require = 4)
     private Block fluidHeightGetBlock(IBlockAccess world, int x, int y, int z,
         @Local(argsOnly = true) BlockFluidBase inputBlock) {
+        // A glass pane holding this fluid as fake fluid counts as a source of it (per block: Forge has no quarters)
+        if (PaneFluidFill.holdsFluid(world, x, y, z, inputBlock.getFluid())) return inputBlock;
         if (world instanceof FLBlockAccess) {
             Fluid fluid = ((FLBlockAccess) world).fl$getFluid(x, y, z);
             // A different fluidlogged fluid must not count as this fluid. Returning the host block makes the height
@@ -60,6 +63,7 @@ public abstract class RenderBlockFluidMixin {
         require = 1)
     private int fluidHeightGetBlockMeta(IBlockAccess world, int x, int y, int z,
         @Local(argsOnly = true) BlockFluidBase inputBlock) {
+        if (PaneFluidFill.holdsFluid(world, x, y, z, inputBlock.getFluid())) return inputBlock.getMaxRenderHeightMeta();
         return FLUtil.getFluidMeta(world, x, y, z, inputBlock.getMaxRenderHeightMeta());
     }
 
@@ -71,6 +75,7 @@ public abstract class RenderBlockFluidMixin {
         remap = false,
         require = 1)
     private float fluidHeightQuanta(BlockFluidBase instance, IBlockAccess world, int x, int y, int z) {
+        if (PaneFluidFill.holdsFluid(world, x, y, z, instance.getFluid())) return 1;
         if (world instanceof FLBlockAccess && ((FLBlockAccess) world).fl$isFluidLogged(x, y, z, instance.getFluid())) {
             return 1;
         }

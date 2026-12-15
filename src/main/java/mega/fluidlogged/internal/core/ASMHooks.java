@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.RenderBlocks;
 
 import lombok.val;
 import mega.fluidlogged.api.FLBlockAccess;
+import mega.fluidlogged.internal.render.PaneFluidRenderer;
 
 @SuppressWarnings("unused") // Called by ASM
 public class ASMHooks {
@@ -38,6 +39,10 @@ public class ASMHooks {
         int result = 0;
 
         if (pass < 1 && fluidBlock != null && fluidBlock.getRenderBlockPass() > 0) {
+            result |= BIT_NEXT_PASS;
+        }
+        // Glass panes draw fake fluid in that fluid's own pass; the section only runs the translucent pass on request
+        if (pass < 1 && PaneFluidRenderer.needsLaterPass(renderBlocks.blockAccess, x, y, z, pass)) {
             result |= BIT_NEXT_PASS;
         }
         if (fluidBlock != null && fluidBlock.canRenderInPass(pass)

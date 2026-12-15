@@ -42,6 +42,9 @@ public final class PaneFluidRenderer {
     /** Where a pane's glass faces sit: its arms are 2/16 thick, centred in the block. */
     private static final double GLASS_NEAR = 7.0D / 16.0D;
     private static final double GLASS_FAR = 9.0D / 16.0D;
+    /** Texels per block on a side face: vanilla's mapping of the flowing texture, and the still texture's. */
+    private static final double FLOW_SCALE = 8.0D;
+    private static final double STILL_SCALE = 16.0D;
 
     private PaneFluidRenderer() {}
 
@@ -168,25 +171,27 @@ public final class PaneFluidRenderer {
             piece(c, bit, ox, ix, oz, iz, x, y, z);
 
             // Inner faces, where the next quarter is empty (so behind glass). They sit in the middle of the glass,
-            // x or z = 0.5, rather than on its face, which would flicker against it.
+            // x or z = 0.5, rather than on its face, which would flicker against it. They use the still texture, so
+            // through the glass the fluid looks like the middle of a pool rather than the streaky edge of one.
+            IIcon still = c.still;
             double x0 = x + Math.min(ox, ix), x1 = x + Math.max(ox, ix);
             double z0 = z + Math.min(oz, iz), z1 = z + Math.max(oz, iz);
             double mx = x + 0.5D, mz = z + 0.5D;
             if (qz == 1 && (mask & (bit >> 2)) == 0) {
-                side(t, flow, ownLight, 0.8F, r, g, b, x0, mz, x1, mz, c.h(x0 - x, 0.5D), c.h(x1 - x, 0.5D), y,
-                    x0 - x, x1 - x);
+                side(t, still, ownLight, 0.8F, r, g, b, x0, mz, x1, mz, c.h(x0 - x, 0.5D), c.h(x1 - x, 0.5D), y,
+                    x0 - x, x1 - x, STILL_SCALE);
             }
             if (qz == 0 && (mask & (bit << 2)) == 0) {
-                side(t, flow, ownLight, 0.8F, r, g, b, x1, mz, x0, mz, c.h(x1 - x, 0.5D), c.h(x0 - x, 0.5D), y,
-                    x1 - x, x0 - x);
+                side(t, still, ownLight, 0.8F, r, g, b, x1, mz, x0, mz, c.h(x1 - x, 0.5D), c.h(x0 - x, 0.5D), y,
+                    x1 - x, x0 - x, STILL_SCALE);
             }
             if (qx == 1 && (mask & (bit >> 1)) == 0) {
-                side(t, flow, ownLight, 0.6F, r, g, b, mx, z1, mx, z0, c.h(0.5D, z1 - z), c.h(0.5D, z0 - z), y,
-                    z1 - z, z0 - z);
+                side(t, still, ownLight, 0.6F, r, g, b, mx, z1, mx, z0, c.h(0.5D, z1 - z), c.h(0.5D, z0 - z), y,
+                    z1 - z, z0 - z, STILL_SCALE);
             }
             if (qx == 0 && (mask & (bit << 1)) == 0) {
-                side(t, flow, ownLight, 0.6F, r, g, b, mx, z0, mx, z1, c.h(0.5D, z0 - z), c.h(0.5D, z1 - z), y,
-                    z0 - z, z1 - z);
+                side(t, still, ownLight, 0.6F, r, g, b, mx, z0, mx, z1, c.h(0.5D, z0 - z), c.h(0.5D, z1 - z), y,
+                    z0 - z, z1 - z, STILL_SCALE);
             }
         }
     }
@@ -241,16 +246,16 @@ public final class PaneFluidRenderer {
         }
         // Sides on the block's edge look at the neighbour
         if (fz0 == 0.0D && c.north.shouldDraw(PaneFill.across(bit, PaneFill.NORTH))) {
-            side(t, c.flow, c.north.light, 0.8F, c.r, c.g, c.b, x0, z0, x1, z0, hNW, hNE, y, fx0, fx1);
+            side(t, c.flow, c.north.light, 0.8F, c.r, c.g, c.b, x0, z0, x1, z0, hNW, hNE, y, fx0, fx1, FLOW_SCALE);
         }
         if (fz1 == 1.0D && c.south.shouldDraw(PaneFill.across(bit, PaneFill.SOUTH))) {
-            side(t, c.flow, c.south.light, 0.8F, c.r, c.g, c.b, x1, z1, x0, z1, hSE, hSW, y, fx1, fx0);
+            side(t, c.flow, c.south.light, 0.8F, c.r, c.g, c.b, x1, z1, x0, z1, hSE, hSW, y, fx1, fx0, FLOW_SCALE);
         }
         if (fx0 == 0.0D && c.west.shouldDraw(PaneFill.across(bit, PaneFill.WEST))) {
-            side(t, c.flow, c.west.light, 0.6F, c.r, c.g, c.b, x0, z1, x0, z0, hSW, hNW, y, fz1, fz0);
+            side(t, c.flow, c.west.light, 0.6F, c.r, c.g, c.b, x0, z1, x0, z0, hSW, hNW, y, fz1, fz0, FLOW_SCALE);
         }
         if (fx1 == 1.0D && c.east.shouldDraw(PaneFill.across(bit, PaneFill.EAST))) {
-            side(t, c.flow, c.east.light, 0.6F, c.r, c.g, c.b, x1, z0, x1, z1, hNE, hSE, y, fz0, fz1);
+            side(t, c.flow, c.east.light, 0.6F, c.r, c.g, c.b, x1, z0, x1, z1, hNE, hSE, y, fz0, fz1, FLOW_SCALE);
         }
     }
 
@@ -333,18 +338,19 @@ public final class PaneFluidRenderer {
      * A vertical face from (ax, az) to (bx, bz) with surface heights ha and hb, drawn both ways round like vanilla
      * fluids so it shows from inside the fluid too.
      *
-     * @param ta position of the a end along the block's edge, 0 to 1, for the texture
-     * @param tb position of the b end
+     * @param ta    position of the a end along the block's edge, 0 to 1, for the texture
+     * @param tb    position of the b end
+     * @param scale texels per block: 8 for the (double-size) flowing texture, as vanilla maps sides; 16 for the still
+     *              texture, mapped like a top face
      */
     private static void side(Tessellator t, IIcon icon, int light, float shade, float r, float g, float b, double ax,
-        double az, double bx, double bz, double ha, double hb, int y, double ta, double tb) {
+        double az, double bx, double bz, double ha, double hb, int y, double ta, double tb, double scale) {
         t.setBrightness(light);
         t.setColorOpaque_F(shade * r, shade * g, shade * b);
-        // Vanilla maps a whole side to 8x8 texels of the flowing texture
-        double u0 = icon.getInterpolatedU(ta * 8.0D), u1 = icon.getInterpolatedU(tb * 8.0D);
-        double va = icon.getInterpolatedV((1.0D - (ha - y)) * 8.0D);
-        double vb = icon.getInterpolatedV((1.0D - (hb - y)) * 8.0D);
-        double vBottom = icon.getInterpolatedV(8.0D);
+        double u0 = icon.getInterpolatedU(ta * scale), u1 = icon.getInterpolatedU(tb * scale);
+        double va = icon.getInterpolatedV((1.0D - (ha - y)) * scale);
+        double vb = icon.getInterpolatedV((1.0D - (hb - y)) * scale);
+        double vBottom = icon.getInterpolatedV(scale);
         quad(t, ax, ha, az, u0, va, bx, hb, bz, u1, vb, bx, y, bz, u1, vBottom, ax, y, az, u0, vBottom);
     }
 

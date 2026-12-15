@@ -9,22 +9,6 @@
 
 **FluidLogged** is a waterlogging backport for **Minecraft 1.7.10 (Forge)** that extends waterlogging to Forge fluids with block representations. This repository is a continuation of the original [FluidLogged](https://github.com/GTMEGA/FluidLogged) project, maintained with a modernized 1.7.10 build toolchain and ongoing compatibility fixes.
 
-> FluidLogged targets the Forge 1.7.10 environment. If a fluid or block should be supported but is not, please open a [compatibility request](https://github.com/MrFuzzihead/FluidLogged/issues/new?template=compat-request.yml).
-
-## Contents
-
-- [Features](#features)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Downloads](#downloads)
-- [Building from source](#building-from-source)
-- [Testing](#testing)
-- [Contributing](#contributing)
-- [Changes in this fork](#changes-in-this-fork)
-- [Roadmap](#roadmap)
-- [Credits](#credits)
-- [License](#license)
-
 ## Features
 
 - Waterlogs compatible blocks with water and Forge fluids that have block versions
@@ -46,6 +30,9 @@
 ## After
 ![After](image2.png)
 
+## Works with Shaders too
+![Shaders](image3.png)
+
 ## Requirements
 
 | Dependency                                                         | Version      | Notes                                                                                   |
@@ -65,44 +52,6 @@
 5. If you use Angelica, use **2.2.45 or newer**; FluidLogged relies on Angelica's native
    stored-fluid rendering there and does not ship a custom Celeritas hook.
 6. Launch Minecraft using the Forge profile.
-
-## Building from source
-
-This project uses the [GTNewHorizons](https://github.com/GTNewHorizons) 1.7.10 Gradle toolchain. The Gradle wrapper provisions a compatible JDK, so no manual Java setup is required.
-
-```bash
-git clone https://github.com/MrFuzzihead/FluidLogged.git
-cd FluidLogged
-./gradlew build        # on Windows: gradlew.bat build
-```
-
-The built jars are placed in `build/libs/`. To launch a development client:
-
-```bash
-./gradlew runClient    # on Windows: gradlew.bat runClient
-```
-
-## Testing
-
-The repository ships three levels of automated tests:
-
-```bash
-./gradlew test              # JUnit 5 unit tests (Mockito for mocks)
-./gradlew jacocoTestReport  # HTML/XML coverage in build/reports/jacoco/test
-./gradlew gameTestServer    # boots a dev dedicated server and runs src/gameTest
-```
-
-`build` also runs the tests and the JaCoCo coverage floor. The in-game test mod lives in
-`src/gameTest/java` and is only added to a run classpath when `-PgameTest` or
-`gameTestServer` is used, so it never reaches the published jar. It currently runs 33
-assertions covering holders, storage, light, flow, break behaviour, explosions, fire,
-NBT persistence/migration, tick staging and a real chunk save/unload/reload cycle. It requires `run/server/eula.txt` (the dev run directory
-already has one) and exits with status 0 only after every assertion passes.
-
-The CI workflows are `.github/workflows/build-and-test.yml` (build, unit tests,
-coverage verification) and `.github/workflows/game-test.yml` (coverage artifact and
-the in-game assertions).
-
 
 ## Credits
 

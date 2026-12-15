@@ -42,6 +42,7 @@ import org.jetbrains.annotations.NotNull;
 
 import lombok.val;
 import mega.fluidlogged.api.world.WorldDriver;
+import mega.fluidlogged.internal.world.PaneBlocks;
 
 public class MinecraftWorldDriver implements WorldDriver {
 
@@ -95,6 +96,11 @@ public class MinecraftWorldDriver implements WorldDriver {
                     waterLoggable.add(block);
                     return true;
                 }
+            }
+            // Panes from other mods that copy vanilla's pane shape without extending BlockPane (Tinkers' Construct)
+            if (PaneBlocks.isModdedPane(block)) {
+                waterLoggable.add(block);
+                return true;
             }
             nonWaterLoggable.add(block);
             return false;

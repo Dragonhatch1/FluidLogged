@@ -52,7 +52,7 @@ public enum Mixin implements IMixin {
     client_ActiveRenderInfoMixin(Side.CLIENT, always(), "ActiveRenderInfoMixin"),
     client_BlockFluidBaseMixin(Side.CLIENT, always(), "BlockFluidBaseMixin"),
     client_BlockLiquidMixin(Side.CLIENT, always(), "BlockLiquidMixin"),
-    client_BlockPaneMixin(Side.CLIENT, always(), "BlockPaneMixin"),
+    client_BlockRenderPassMixin(Side.CLIENT, always(), "BlockRenderPassMixin"),
     client_RenderBlockFluidMixin(Side.CLIENT, always(), "RenderBlockFluidMixin"),
     client_RenderBlocksMixin(Side.CLIENT, always(), "RenderBlocksMixin"),
 

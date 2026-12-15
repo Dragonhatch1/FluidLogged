@@ -19,7 +19,6 @@ package mega.fluidlogged.internal.render;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockLiquid;
-import net.minecraft.block.BlockPane;
 import net.minecraft.block.material.Material;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.IBlockAccess;
@@ -29,6 +28,7 @@ import net.minecraftforge.fluids.IFluidBlock;
 
 import mega.fluidlogged.api.FLBlockAccess;
 import mega.fluidlogged.internal.FLUtil;
+import mega.fluidlogged.internal.world.PaneBlocks;
 
 /**
  * Reads the world for {@link PaneFill}: fake fluid in glass panes that aren't fluidlogged. Client rendering only.
@@ -44,9 +44,12 @@ public final class PaneFluidFill implements PaneFill.WorldView<Fluid> {
         this.access = access;
     }
 
-    /** Glass panes, including other mods' panes built on vanilla's pane code. Iron bars are not glass. */
+    /**
+     * Glass panes: vanilla's, other mods' built on vanilla's pane code, and other mods' panes that copy its shape (see
+     * PaneBlocks). Iron bars are not glass.
+     */
     public static boolean isFillablePane(Block block) {
-        return block instanceof BlockPane && block.getMaterial() == Material.glass;
+        return block != null && block.getMaterial() == Material.glass && PaneBlocks.isPane(block);
     }
 
     /** The fake fluid of the block at (x, y, z); empty unless it is a glass pane that isn't fluidlogged. */
@@ -113,11 +116,10 @@ public final class PaneFluidFill implements PaneFill.WorldView<Fluid> {
      */
     public static int armMask(IBlockAccess access, int x, int y, int z) {
         Block block = access.getBlock(x, y, z);
-        if (!(block instanceof BlockPane)) return 0;
+        if (!PaneBlocks.isPane(block)) return 0;
         int arms = 0;
         for (int dir = 0; dir < 4; dir++) {
-            ForgeDirection d = DIRECTIONS[dir];
-            if (((BlockPane) block).canPaneConnectTo(access, x + d.offsetX, y, z + d.offsetZ, d)) arms |= 1 << dir;
+            if (PaneBlocks.connects(block, access, x, y, z, DIRECTIONS[dir])) arms |= 1 << dir;
         }
         return arms == 0 ? 0b1111 : arms;
     }
@@ -150,9 +152,7 @@ public final class PaneFluidFill implements PaneFill.WorldView<Fluid> {
 
     @Override
     public boolean hasArm(int x, int y, int z, int direction) {
-        ForgeDirection dir = DIRECTIONS[direction];
-        return ((BlockPane) access.getBlock(x, y, z))
-            .canPaneConnectTo(access, x + dir.offsetX, y, z + dir.offsetZ, dir);
+        return PaneBlocks.connects(access.getBlock(x, y, z), access, x, y, z, DIRECTIONS[direction]);
     }
 
     @Override

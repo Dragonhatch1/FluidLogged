@@ -52,7 +52,8 @@ public abstract class RenderBlocksMixin {
      * Glass panes and fluid, in chunk building:
      * <ul>
      * <li>A pane that isn't fluidlogged: draws the fake fluid beside its glass (see PaneFill). Glass panes take part in
-     * both passes (BlockPaneMixin) so each fluid can draw in its own pass; in a pass that isn't the pane's own, only
+     * both passes (BlockRenderPassMixin) so each fluid can draw in its own pass; in a pass that isn't the pane's own,
+     * only
      * the fluid is drawn.</li>
      * <li>A fluidlogged pane whose glass is translucent: its stored fluid is drawn in pieces that stop at the glass
      * instead of as a full block (see PaneFluidRenderer.renderStored).</li>

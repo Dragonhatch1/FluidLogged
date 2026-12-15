@@ -49,19 +49,27 @@ class PaneFillTest {
     @Test
     void notAPaneIsEmpty() {
         World world = new World().source(0, 0, -1, WATER);
-        assertTrue(PaneFill.compute(world, 0, 0, 0).isEmpty());
-        assertTrue(PaneFill.<String>empty().fluids().isEmpty());
+        assertTrue(
+            PaneFill.compute(world, 0, 0, 0)
+                .isEmpty());
+        assertTrue(
+            PaneFill.<String>empty()
+                .fluids()
+                .isEmpty());
     }
 
     @Test
     void paneWithoutFluidIsEmpty() {
         World world = new World().pane(0, 0, 0, WEST, EAST);
-        assertTrue(PaneFill.compute(world, 0, 0, 0).isEmpty());
+        assertTrue(
+            PaneFill.compute(world, 0, 0, 0)
+                .isEmpty());
     }
 
     @Test
     void straightWallFillsOnlyTheWetSide() {
-        World world = new World().pane(0, 0, 0, WEST, EAST).source(0, 0, -1, WATER);
+        World world = new World().pane(0, 0, 0, WEST, EAST)
+            .source(0, 0, -1, WATER);
         PaneFill<String> fill = PaneFill.compute(world, 0, 0, 0);
         assertEquals(NORTH_FACE, fill.maskOf(WATER));
         assertTrue(fill.covers(WATER, NORTH_FACE));
@@ -72,20 +80,32 @@ class PaneFillTest {
 
     @Test
     void wallEndLetsFluidWrapAround() {
-        World world = new World().pane(0, 0, 0, WEST).source(0, 0, 1, WATER);
-        assertEquals(ALL, PaneFill.compute(world, 0, 0, 0).maskOf(WATER));
+        World world = new World().pane(0, 0, 0, WEST)
+            .source(0, 0, 1, WATER);
+        assertEquals(
+            ALL,
+            PaneFill.compute(world, 0, 0, 0)
+                .maskOf(WATER));
     }
 
     @Test
     void unconnectedPaneActsAsACross() {
-        World world = new World().pane(0, 0, 0).source(0, 0, -1, WATER);
-        assertEquals(NORTH_FACE, PaneFill.compute(world, 0, 0, 0).maskOf(WATER));
+        World world = new World().pane(0, 0, 0)
+            .source(0, 0, -1, WATER);
+        assertEquals(
+            NORTH_FACE,
+            PaneFill.compute(world, 0, 0, 0)
+                .maskOf(WATER));
     }
 
     @Test
     void fluidAboveFillsEverythingWithoutCheckingArms() {
-        World world = new World().pane(0, 0, 0, WEST, EAST).source(0, 1, 0, WATER);
-        assertEquals(ALL, PaneFill.compute(world, 0, 0, 0).maskOf(WATER));
+        World world = new World().pane(0, 0, 0, WEST, EAST)
+            .source(0, 1, 0, WATER);
+        assertEquals(
+            ALL,
+            PaneFill.compute(world, 0, 0, 0)
+                .maskOf(WATER));
         assertEquals(0, world.armQueries);
     }
 
@@ -108,21 +128,35 @@ class PaneFillTest {
             .closed(0, 0, -1)
             .closed(-1, 0, 0)
             .closed(1, 0, 0);
-        assertEquals(NORTH_FACE, PaneFill.compute(world, 0, 0, 0).maskOf(WATER));
+        assertEquals(
+            NORTH_FACE,
+            PaneFill.compute(world, 0, 0, 0)
+                .maskOf(WATER));
     }
 
     @Test
     void paneAboveDoesNotPassFluidDownIntoOpenAir() {
-        World world = new World().pane(0, 0, 0, WEST, EAST).pane(0, 1, 0, WEST, EAST).source(0, 1, -1, WATER);
-        assertTrue(PaneFill.compute(world, 0, 0, 0).isEmpty());
+        World world = new World().pane(0, 0, 0, WEST, EAST)
+            .pane(0, 1, 0, WEST, EAST)
+            .source(0, 1, -1, WATER);
+        assertTrue(
+            PaneFill.compute(world, 0, 0, 0)
+                .isEmpty());
     }
 
     @Test
     void fluidDoesNotCreepAlongAWallPastTheWater() {
         // A glass wall running east past the end of a pool: only the first pane touches the water
-        World world = new World().pane(0, 0, 0, WEST, EAST).pane(1, 0, 0, WEST, EAST).source(0, 0, -1, WATER);
-        assertEquals(NORTH_FACE, PaneFill.compute(world, 0, 0, 0).maskOf(WATER));
-        assertTrue(PaneFill.compute(world, 1, 0, 0).isEmpty());
+        World world = new World().pane(0, 0, 0, WEST, EAST)
+            .pane(1, 0, 0, WEST, EAST)
+            .source(0, 0, -1, WATER);
+        assertEquals(
+            NORTH_FACE,
+            PaneFill.compute(world, 0, 0, 0)
+                .maskOf(WATER));
+        assertTrue(
+            PaneFill.compute(world, 1, 0, 0)
+                .isEmpty());
     }
 
     @Test
@@ -131,7 +165,10 @@ class PaneFillTest {
             .pane(1, 0, 0, WEST, EAST)
             .source(0, 0, -1, WATER)
             .closed(1, 0, -1);
-        assertEquals(NORTH_FACE, PaneFill.compute(world, 1, 0, 0).maskOf(WATER));
+        assertEquals(
+            NORTH_FACE,
+            PaneFill.compute(world, 1, 0, 0)
+                .maskOf(WATER));
     }
 
     @Test
@@ -142,8 +179,12 @@ class PaneFillTest {
             .source(0, 0, -1, WATER)
             .closed(1, 0, -1)
             .closed(2, 0, -1);
-        assertFalse(PaneFill.compute(world, 1, 0, 0).isEmpty());
-        assertTrue(PaneFill.compute(world, 2, 0, 0).isEmpty());
+        assertFalse(
+            PaneFill.compute(world, 1, 0, 0)
+                .isEmpty());
+        assertTrue(
+            PaneFill.compute(world, 2, 0, 0)
+                .isEmpty());
     }
 
     @Test
@@ -156,7 +197,9 @@ class PaneFillTest {
 
     @Test
     void differentFluidsOnEachSideOfAWallBothFill() {
-        World world = new World().pane(0, 0, 0, WEST, EAST).source(0, 0, -1, WATER).source(0, 0, 1, LAVA);
+        World world = new World().pane(0, 0, 0, WEST, EAST)
+            .source(0, 0, -1, WATER)
+            .source(0, 0, 1, LAVA);
         PaneFill<String> fill = PaneFill.compute(world, 0, 0, 0);
         assertEquals(NORTH_FACE, fill.maskOf(WATER));
         assertEquals(SOUTH_FACE, fill.maskOf(LAVA));
@@ -166,8 +209,12 @@ class PaneFillTest {
     @Test
     void differentFluidsThatMeetLeaveTheSpaceEmpty() {
         // Wall end: water and lava can both wrap around into the same open space
-        World world = new World().pane(0, 0, 0, WEST).source(0, 0, -1, WATER).source(0, 0, 1, LAVA);
-        assertTrue(PaneFill.compute(world, 0, 0, 0).isEmpty());
+        World world = new World().pane(0, 0, 0, WEST)
+            .source(0, 0, -1, WATER)
+            .source(0, 0, 1, LAVA);
+        assertTrue(
+            PaneFill.compute(world, 0, 0, 0)
+                .isEmpty());
     }
 
     @Test
@@ -185,10 +232,15 @@ class PaneFillTest {
 
     @Test
     void sameFluidFromSeveralSidesMerges() {
-        World world = new World().pane(0, 0, 0, WEST, EAST).source(0, 0, -1, WATER).source(0, 0, 1, WATER);
+        World world = new World().pane(0, 0, 0, WEST, EAST)
+            .source(0, 0, -1, WATER)
+            .source(0, 0, 1, WATER);
         PaneFill<String> fill = PaneFill.compute(world, 0, 0, 0);
         assertEquals(ALL, fill.maskOf(WATER));
-        assertEquals(1, fill.fluids().size());
+        assertEquals(
+            1,
+            fill.fluids()
+                .size());
         assertFalse(fill.isEmpty());
     }
 

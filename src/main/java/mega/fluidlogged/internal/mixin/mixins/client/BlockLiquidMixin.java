@@ -33,7 +33,9 @@ import mega.fluidlogged.internal.render.PaneFluidFill;
 @Mixin(BlockLiquid.class)
 public abstract class BlockLiquidMixin {
 
-    /** Don't draw a face against a glass pane whose fake fluid (the same fluid) covers it, as for fluid beside fluid. */
+    /**
+     * Don't draw a face against a glass pane whose fake fluid (the same fluid) covers it, as for fluid beside fluid.
+     */
     @Inject(method = "shouldSideBeRendered", at = @At("HEAD"), cancellable = true)
     private void fl$cullAgainstPaneFluid(IBlockAccess world, int x, int y, int z, int side,
         CallbackInfoReturnable<Boolean> cir) {

@@ -104,8 +104,7 @@ public final class PaneFluidFill implements PaneFill.WorldView<Fluid> {
 
     /** For Forge's per-block fluid heights: whether this pane holds {@code fluid} anywhere. */
     public static boolean holdsFluid(IBlockAccess access, int x, int y, int z, Fluid fluid) {
-        return fluid != null && isFillablePane(access.getBlock(x, y, z))
-            && get(access, x, y, z).maskOf(fluid) != 0;
+        return fluid != null && isFillablePane(access.getBlock(x, y, z)) && get(access, x, y, z).maskOf(fluid) != 0;
     }
 
     /**
@@ -158,6 +157,7 @@ public final class PaneFluidFill implements PaneFill.WorldView<Fluid> {
 
     @Override
     public boolean isClosed(int x, int y, int z) {
-        return access.getBlock(x, y, z).isOpaqueCube();
+        return access.getBlock(x, y, z)
+            .isOpaqueCube();
     }
 }

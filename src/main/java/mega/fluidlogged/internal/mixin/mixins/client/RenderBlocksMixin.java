@@ -94,9 +94,8 @@ public abstract class RenderBlocksMixin {
             value = "INVOKE",
             target = "Lnet/minecraft/world/IBlockAccess;getBlock(III)Lnet/minecraft/block/Block;"),
         require = 1)
-    private Block hijackGetBlock(IBlockAccess instance, int x, int y, int z,
-        @Local(argsOnly = true) Material material, @Local(argsOnly = true, ordinal = 0) int cornerX,
-        @Local(argsOnly = true, ordinal = 2) int cornerZ) {
+    private Block hijackGetBlock(IBlockAccess instance, int x, int y, int z, @Local(argsOnly = true) Material material,
+        @Local(argsOnly = true, ordinal = 0) int cornerX, @Local(argsOnly = true, ordinal = 2) int cornerZ) {
         // A glass pane's fake fluid counts too, by the quarter that touches this corner
         Block paneFluid = PaneFluidFill.liquidHeightStandIn(instance, x, y, z, cornerX, cornerZ, material);
         if (paneFluid != null) return paneFluid;

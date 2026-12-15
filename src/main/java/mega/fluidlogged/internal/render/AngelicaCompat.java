@@ -59,7 +59,8 @@ public final class AngelicaCompat {
         Class<?> tessellatorType = null;
         try {
             Class<?> iris = Class.forName("net.coderbot.iris.Iris", false, loader);
-            tessellatorType = Class.forName("com.gtnewhorizons.angelica.rendering.StateAwareTessellator", false, loader);
+            tessellatorType = Class
+                .forName("com.gtnewhorizons.angelica.rendering.StateAwareTessellator", false, loader);
             set = lookup.findStatic(
                 iris,
                 "setShaderMaterialOverride",

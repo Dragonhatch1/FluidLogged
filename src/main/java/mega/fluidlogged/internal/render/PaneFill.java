@@ -32,7 +32,8 @@ import java.util.List;
  * same open space, that space stays empty instead of picking one.
  *
  * <p>
- * Neighbouring panes, beside or above, pass fluid on one step; that is what fills the inner corner of a tank, which only
+ * Neighbouring panes, beside or above, pass fluid on one step; that is what fills the inner corner of a tank, which
+ * only
  * touches the water diagonally. A quarter fed that way only fills if both of its outer sides are wet with the same
  * fluid or closed off by a solid block, so fluid doesn't creep along a glass wall past the edge of a pool and hang
  * next to open air.

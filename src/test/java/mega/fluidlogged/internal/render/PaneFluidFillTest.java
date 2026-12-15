@@ -60,15 +60,23 @@ class PaneFluidFillTest {
     @Test
     void storedFluidAboveFillsThePane() {
         Fluid water = fluid("fluidlogged_pane_water");
-        IBlockAccess access = new World().block(0, 0, 0, GLASS_PANE).stored(0, 1, 0, water).access();
-        assertEquals(PaneFill.ALL, PaneFluidFill.get(access, 0, 0, 0).maskOf(water));
+        IBlockAccess access = new World().block(0, 0, 0, GLASS_PANE)
+            .stored(0, 1, 0, water)
+            .access();
+        assertEquals(
+            PaneFill.ALL,
+            PaneFluidFill.get(access, 0, 0, 0)
+                .maskOf(water));
     }
 
     @Test
     void notAPaneIsEmpty() {
         Fluid water = fluid("fluidlogged_pane_rock");
-        IBlockAccess access = new World().stored(0, 1, 0, water).access();
-        assertTrue(PaneFluidFill.get(access, 0, 0, 0).isEmpty());
+        IBlockAccess access = new World().stored(0, 1, 0, water)
+            .access();
+        assertTrue(
+            PaneFluidFill.get(access, 0, 0, 0)
+                .isEmpty());
     }
 
     @Test
@@ -78,18 +86,28 @@ class PaneFluidFillTest {
             .stored(0, 0, 0, water)
             .stored(0, 1, 0, water)
             .access();
-        assertTrue(PaneFluidFill.get(access, 0, 0, 0).isEmpty());
+        assertTrue(
+            PaneFluidFill.get(access, 0, 0, 0)
+                .isEmpty());
     }
 
     @Test
     void gasesAndFluidsWithoutABlockAreIgnored() {
         Fluid gas = fluid("fluidlogged_pane_gas").setGaseous(true);
-        IBlockAccess withGas = new World().block(0, 0, 0, GLASS_PANE).stored(0, 1, 0, gas).access();
-        assertTrue(PaneFluidFill.get(withGas, 0, 0, 0).isEmpty());
+        IBlockAccess withGas = new World().block(0, 0, 0, GLASS_PANE)
+            .stored(0, 1, 0, gas)
+            .access();
+        assertTrue(
+            PaneFluidFill.get(withGas, 0, 0, 0)
+                .isEmpty());
 
         Fluid blockless = new Fluid("fluidlogged_pane_blockless");
-        IBlockAccess withBlockless = new World().block(0, 0, 0, GLASS_PANE).stored(0, 1, 0, blockless).access();
-        assertTrue(PaneFluidFill.get(withBlockless, 0, 0, 0).isEmpty());
+        IBlockAccess withBlockless = new World().block(0, 0, 0, GLASS_PANE)
+            .stored(0, 1, 0, blockless)
+            .access();
+        assertTrue(
+            PaneFluidFill.get(withBlockless, 0, 0, 0)
+                .isEmpty());
     }
 
     @Test
@@ -102,14 +120,19 @@ class PaneFluidFillTest {
             .stored(0, 1, -1, water)
             .stored(0, 1, 1, water)
             .access();
-        assertEquals(PaneFill.ALL, PaneFluidFill.get(access, 0, 0, 0).maskOf(water));
+        assertEquals(
+            PaneFill.ALL,
+            PaneFluidFill.get(access, 0, 0, 0)
+                .maskOf(water));
     }
 
     @Test
     void filledPaneCoversTheFacesNextToItsFluid() {
         Fluid water = fluid("fluidlogged_pane_cover");
         Fluid other = fluid("fluidlogged_pane_cover_other");
-        IBlockAccess access = new World().block(0, 0, 0, GLASS_PANE).stored(0, 1, 0, water).access();
+        IBlockAccess access = new World().block(0, 0, 0, GLASS_PANE)
+            .stored(0, 1, 0, water)
+            .access();
         for (int side = 0; side < 6; side++) {
             assertTrue(PaneFluidFill.coversFaceToward(access, 0, 0, 0, side, water));
         }
@@ -122,19 +145,24 @@ class PaneFluidFillTest {
     @Test
     void filledQuarterStandsInForTheSameFluidInHeights() {
         Fluid water = fluid("fluidlogged_pane_height");
-        IBlockAccess filled = new World().block(0, 0, 0, GLASS_PANE).stored(0, 1, 0, water).access();
+        IBlockAccess filled = new World().block(0, 0, 0, GLASS_PANE)
+            .stored(0, 1, 0, water)
+            .access();
         assertSame(water.getBlock(), PaneFluidFill.liquidHeightStandIn(filled, 0, 0, 0, 0, 0, Material.water));
         assertSame(water.getBlock(), PaneFluidFill.liquidHeightStandIn(filled, 0, 0, 0, 1, 1, Material.water));
         assertNull(PaneFluidFill.liquidHeightStandIn(filled, 5, 5, 5, 5, 5, Material.water));
 
-        IBlockAccess empty = new World().block(0, 0, 0, GLASS_PANE).access();
+        IBlockAccess empty = new World().block(0, 0, 0, GLASS_PANE)
+            .access();
         assertNull(PaneFluidFill.liquidHeightStandIn(empty, 0, 0, 0, 0, 0, Material.water));
     }
 
     @Test
     void holdsFluidChecksTheFluid() {
         Fluid water = fluid("fluidlogged_pane_holds");
-        IBlockAccess access = new World().block(0, 0, 0, GLASS_PANE).stored(0, 1, 0, water).access();
+        IBlockAccess access = new World().block(0, 0, 0, GLASS_PANE)
+            .stored(0, 1, 0, water)
+            .access();
         assertTrue(PaneFluidFill.holdsFluid(access, 0, 0, 0, water));
         assertFalse(PaneFluidFill.holdsFluid(access, 0, 0, 0, fluid("fluidlogged_pane_holds_other")));
         assertFalse(PaneFluidFill.holdsFluid(access, 0, 0, 0, null));

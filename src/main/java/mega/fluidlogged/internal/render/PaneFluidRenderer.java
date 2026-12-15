@@ -53,8 +53,10 @@ public final class PaneFluidRenderer {
      * renderer only runs the translucent pass for a section if some block asks for it.
      */
     public static boolean needsLaterPass(IBlockAccess access, int x, int y, int z, int pass) {
-        for (Fluid fluid : PaneFluidFill.get(access, x, y, z).fluids()) {
-            if (fluid.getBlock().getRenderBlockPass() > pass) return true;
+        for (Fluid fluid : PaneFluidFill.get(access, x, y, z)
+            .fluids()) {
+            if (fluid.getBlock()
+                .getRenderBlockPass() > pass) return true;
         }
         return false;
     }
@@ -87,7 +89,8 @@ public final class PaneFluidRenderer {
      * <p>
      * A translucent fluid and a translucent pane (stained glass, or any glass a shader pack moves to that layer) are
      * drawn in the same pass, where faces are sorted back to front by their centre and a fluid surface hides anything
-     * drawn after it. A full block's top face runs straight through the glass, with its centre on the glass, so the sort
+     * drawn after it. A full block's top face runs straight through the glass, with its centre on the glass, so the
+     * sort
      * can put it on the wrong side and the surface hides the glass and the fluid below it; around a bend, where glass
      * runs two ways through the block, that happens readily. Drawn in pieces that stop at the glass, every face is on
      * one side of it.
@@ -135,10 +138,13 @@ public final class PaneFluidRenderer {
         c.belowLight = fluidBlock.getMixedBrightnessForBlock(access, x, y - 1, z);
         c.grid = surfaceGrid(rb, access, fluidBlock, x, y, z, mask);
         c.y = y;
-        c.fillAbove = PaneFluidFill.get(access, x, y + 1, z).maskOf(fluid);
+        c.fillAbove = PaneFluidFill.get(access, x, y + 1, z)
+            .maskOf(fluid);
         c.sameAbove = isSameFluid(access, x, y + 1, z, fluid);
-        c.fillBelow = PaneFluidFill.get(access, x, y - 1, z).maskOf(fluid);
-        c.coverBelow = isSameFluid(access, x, y - 1, z, fluid) || access.getBlock(x, y - 1, z).isOpaqueCube();
+        c.fillBelow = PaneFluidFill.get(access, x, y - 1, z)
+            .maskOf(fluid);
+        c.coverBelow = isSameFluid(access, x, y - 1, z, fluid) || access.getBlock(x, y - 1, z)
+            .isOpaqueCube();
         c.north = new Neighbour(access, fluidBlock, fluid, x, y, z - 1);
         c.south = new Neighbour(access, fluidBlock, fluid, x, y, z + 1);
         c.west = new Neighbour(access, fluidBlock, fluid, x - 1, y, z);
@@ -178,20 +184,84 @@ public final class PaneFluidRenderer {
             double z0 = z + Math.min(oz, iz), z1 = z + Math.max(oz, iz);
             double mx = x + 0.5D, mz = z + 0.5D;
             if (qz == 1 && (mask & (bit >> 2)) == 0) {
-                side(t, still, ownLight, 0.8F, r, g, b, x0, mz, x1, mz, c.h(x0 - x, 0.5D), c.h(x1 - x, 0.5D), y,
-                    x0 - x, x1 - x, STILL_SCALE);
+                side(
+                    t,
+                    still,
+                    ownLight,
+                    0.8F,
+                    r,
+                    g,
+                    b,
+                    x0,
+                    mz,
+                    x1,
+                    mz,
+                    c.h(x0 - x, 0.5D),
+                    c.h(x1 - x, 0.5D),
+                    y,
+                    x0 - x,
+                    x1 - x,
+                    STILL_SCALE);
             }
             if (qz == 0 && (mask & (bit << 2)) == 0) {
-                side(t, still, ownLight, 0.8F, r, g, b, x1, mz, x0, mz, c.h(x1 - x, 0.5D), c.h(x0 - x, 0.5D), y,
-                    x1 - x, x0 - x, STILL_SCALE);
+                side(
+                    t,
+                    still,
+                    ownLight,
+                    0.8F,
+                    r,
+                    g,
+                    b,
+                    x1,
+                    mz,
+                    x0,
+                    mz,
+                    c.h(x1 - x, 0.5D),
+                    c.h(x0 - x, 0.5D),
+                    y,
+                    x1 - x,
+                    x0 - x,
+                    STILL_SCALE);
             }
             if (qx == 1 && (mask & (bit >> 1)) == 0) {
-                side(t, still, ownLight, 0.6F, r, g, b, mx, z1, mx, z0, c.h(0.5D, z1 - z), c.h(0.5D, z0 - z), y,
-                    z1 - z, z0 - z, STILL_SCALE);
+                side(
+                    t,
+                    still,
+                    ownLight,
+                    0.6F,
+                    r,
+                    g,
+                    b,
+                    mx,
+                    z1,
+                    mx,
+                    z0,
+                    c.h(0.5D, z1 - z),
+                    c.h(0.5D, z0 - z),
+                    y,
+                    z1 - z,
+                    z0 - z,
+                    STILL_SCALE);
             }
             if (qx == 0 && (mask & (bit << 1)) == 0) {
-                side(t, still, ownLight, 0.6F, r, g, b, mx, z0, mx, z1, c.h(0.5D, z0 - z), c.h(0.5D, z1 - z), y,
-                    z0 - z, z1 - z, STILL_SCALE);
+                side(
+                    t,
+                    still,
+                    ownLight,
+                    0.6F,
+                    r,
+                    g,
+                    b,
+                    mx,
+                    z0,
+                    mx,
+                    z1,
+                    c.h(0.5D, z0 - z),
+                    c.h(0.5D, z1 - z),
+                    y,
+                    z0 - z,
+                    z1 - z,
+                    STILL_SCALE);
             }
         }
     }
@@ -274,8 +344,10 @@ public final class PaneFluidRenderer {
 
         Neighbour(IBlockAccess access, Block fluidBlock, Fluid fluid, int x, int y, int z) {
             this.sameFluid = isSameFluid(access, x, y, z, fluid);
-            this.opaque = access.getBlock(x, y, z).isOpaqueCube();
-            this.fill = PaneFluidFill.get(access, x, y, z).maskOf(fluid);
+            this.opaque = access.getBlock(x, y, z)
+                .isOpaqueCube();
+            this.fill = PaneFluidFill.get(access, x, y, z)
+                .maskOf(fluid);
             this.light = fluidBlock.getMixedBrightnessForBlock(access, x, y, z);
         }
 
@@ -310,8 +382,7 @@ public final class PaneFluidRenderer {
     }
 
     /** Surface height at the block corner (cx, cz), from the fluid's own renderer. */
-    private static double cornerHeight(RenderBlocks rb, IBlockAccess access, Block fluidBlock, int cx, int y,
-        int cz) {
+    private static double cornerHeight(RenderBlocks rb, IBlockAccess access, Block fluidBlock, int cx, int y, int cz) {
         if (fluidBlock instanceof BlockLiquid) {
             return rb.getLiquidHeight(cx, y, cz, fluidBlock.getMaterial());
         }
@@ -355,9 +426,9 @@ public final class PaneFluidRenderer {
     }
 
     /** Adds a quad and its reverse. */
-    private static void quad(Tessellator t, double x1, double y1, double z1, double u1, double v1, double x2,
-        double y2, double z2, double u2, double v2, double x3, double y3, double z3, double u3, double v3, double x4,
-        double y4, double z4, double u4, double v4) {
+    private static void quad(Tessellator t, double x1, double y1, double z1, double u1, double v1, double x2, double y2,
+        double z2, double u2, double v2, double x3, double y3, double z3, double u3, double v3, double x4, double y4,
+        double z4, double u4, double v4) {
         t.addVertexWithUV(x1, y1, z1, u1, v1);
         t.addVertexWithUV(x2, y2, z2, u2, v2);
         t.addVertexWithUV(x3, y3, z3, u3, v3);
